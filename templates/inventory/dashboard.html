@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | StockPilot{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="card">
+    <span class="card-label">Total Products</span>
+    <span class="card-value">{{ total_products }}</span>
+  </div>
+  <div class="card">
+    <span class="card-label">Categories</span>
+    <span class="card-value">{{ total_categories }}</span>
+  </div>
+  <div class="card">
+    <span class="card-label">Low Stock Items</span>
+    <span class="card-value danger">{{ low_stock_count }}</span>
+  </div>
+</div>
+{% endblock %}
