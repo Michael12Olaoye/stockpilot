@@ -18,6 +18,14 @@
       <a href="#" class="nav-link"><i class="fa-solid fa-cash-register"></i> Sales</a>
       <a href="#" class="nav-link"><i class="fa-solid fa-file-lines"></i> Reports</a>
     </nav>
+<div class="sidebar-user">
+  <div class="user-name"><i class="fa-solid fa-circle-user"></i> {{ user.username }}</div>
+  <div class="user-role">{{ user.profile.role|title }}</div>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Log out</button>
+  </form>
+</div>
   </aside>
 
   <div class="main">

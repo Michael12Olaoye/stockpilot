@@ -1,4 +1,5 @@
 from django.contrib import admin
+from .models import Category, Product, Profile
 
 # Register your models here.
 
@@ -18,6 +19,10 @@ class ProductAdmin(admin.ModelAdmin):
     list_filter = ["category", "expiry_date"]
     search_fields = ["name", "barcode"]
 
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ["user", "role", "phone"]
+    list_editable = ["role"]
 
 
 

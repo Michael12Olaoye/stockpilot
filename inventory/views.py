@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
 
 # Create your views here.
 from django.shortcuts import render
@@ -6,7 +7,7 @@ from django.db.models import F
 
 from .models import Category, Product
 
-
+@login_required
 def dashboard(request):
     context = {
         "total_products": Product.objects.count(),
