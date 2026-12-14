@@ -13,10 +13,8 @@
   <aside class="sidebar">
     <div class="brand"><i class="fa-solid fa-boxes-stacked"></i> StockPilot</div>
     <nav>
-      <a href="{% url 'dashboard' %}" class="nav-link active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
-      <a href="#" class="nav-link"><i class="fa-solid fa-box"></i> Products</a>
-      <a href="#" class="nav-link"><i class="fa-solid fa-cash-register"></i> Sales</a>
-      <a href="#" class="nav-link"><i class="fa-solid fa-file-lines"></i> Reports</a>
+      <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+      <a href="{% url 'product_list' %}" class="nav-link {% if 'product' in request.resolver_match.url_name %}active{% endif %}"><i class="fa-solid fa-box"></i> Products</a>
     </nav>
 <div class="sidebar-user">
   <div class="user-name"><i class="fa-solid fa-circle-user"></i> {{ user.username }}</div>
@@ -33,6 +31,9 @@
       <h1>{% block page_title %}Dashboard{% endblock %}</h1>
     </header>
     <main class="content">
+      {% for message in messages %}
+        <div class="toast">{{ message }}</div>
+      {% endfor %}
       {% block content %}{% endblock %}
     </main>
   </div>
