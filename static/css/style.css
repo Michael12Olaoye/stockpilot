@@ -179,8 +179,70 @@ tbody tr:hover { background: #f8fafc; }
 
 .toast { background: #dcfce7; color: #166534; padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; font-weight: 500; }
 
+.pos-layout { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+.pos-search {
+  width: 100%; padding: 12px 14px; margin-bottom: 16px;
+  border: 1px solid #cbd5e1; border-radius: 10px;
+  font-family: inherit; font-size: 1rem;
+}
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.product-card {
+  background: var(--card); border: 1px solid #e2e8f0; border-radius: var(--radius);
+  padding: 16px; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 6px;
+  font-family: inherit; transition: border-color 0.2s, transform 0.1s;
+}
+.product-card:hover { border-color: var(--primary); }
+.product-card:active { transform: scale(0.98); }
+.product-card[hidden] { display: none; }
+.pc-name { font-weight: 600; color: var(--text); }
+.pc-price { color: var(--primary); font-weight: 700; }
+.pc-stock { color: var(--muted); font-size: 0.8rem; }
+
+.cart-panel {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  position: sticky; top: 20px;
+}
+.cart-panel h3 { margin-bottom: 12px; }
+.cart-panel label { display: block; font-weight: 500; font-size: 0.9rem; margin: 8px 0 6px; }
+.cart-panel select {
+  width: 100%; padding: 11px 14px; background: #fff;
+  border: 1px solid #cbd5e1; border-radius: 10px;
+  font-family: inherit; font-size: 1rem;
+}
+.cart-row {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9;
+}
+.qty { display: flex; align-items: center; gap: 8px; }
+.qty button {
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-size: 1rem;
+}
+.qty button:hover { background: #f1f5f9; }
+.cart-total { display: flex; justify-content: space-between; font-size: 1.2rem; padding: 16px 0 8px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.receipt {
+  background: var(--card); max-width: 460px; margin: 0 auto; padding: 28px;
+  border-radius: var(--radius); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.receipt-head { text-align: center; margin-bottom: 16px; }
+.receipt-actions { display: flex; align-items: center; margin-top: 16px; }
+
+@media print {
+  .sidebar, .topbar, .no-print { display: none; }
+  .main { margin-left: 0; }
+  body { background: #fff; }
+}
+
+
+
 @media (max-width: 768px) {
   .sidebar { display: none; }
   .main { margin-left: 0; }
   .content { padding: 16px; }
+  .pos-layout { grid-template-columns: 1fr; }
+  .cart-panel { position: static; }
 }

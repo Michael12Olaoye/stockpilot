@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Receipt #{{ sale.pk }} | StockPilot{% endblock %}
+{% block page_title %}Receipt #{{ sale.pk }}{% endblock %}
+
+{% block content %}
+<div class="receipt">
+  <div class="receipt-head">
+    <h2>StockPilot Store</h2>
+    <p class="muted">{{ sale.created_at|date:"d M Y, H:i" }}<br>Cashier: {{ sale.cashier.username }}</p>
+  </div>
+
+  <table>
+    <thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead>
+    <tbody>
+      {% for item in sale.items.all %}
+      <tr>
+        <td>{{ item.product.name }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>₦{{ item.line_total|floatformat:2 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="cart-total"><span>Total</span><strong>₦{{ sale.total|floatformat:2 }}</strong></div>
+  <p class="muted">Paid by {{ sale.get_payment_method_display }}</p>
+
+  <div class="receipt-actions no-print">
+    <button type="button" onclick="window.print()" class="btn btn-inline">Print</button>
+    <a href="{% url 'sale_create' %}" class="link">New sale</a>
+  </div>
+</div>
+{% endblock %}

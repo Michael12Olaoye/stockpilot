@@ -15,6 +15,7 @@
     <nav>
       <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
       <a href="{% url 'product_list' %}" class="nav-link {% if 'product' in request.resolver_match.url_name %}active{% endif %}"><i class="fa-solid fa-box"></i> Products</a>
+      <a href="{% url 'sale_create' %}" class="nav-link {% if 'sale' in request.resolver_match.url_name %}active{% endif %}"><i class="fa-solid fa-cash-register"></i> Sales</a>
     </nav>
 <div class="sidebar-user">
   <div class="user-name"><i class="fa-solid fa-circle-user"></i> {{ user.username }}</div>
@@ -37,5 +38,7 @@
       {% block content %}{% endblock %}
     </main>
   </div>
+  {% block scripts %}{% endblock %}2
+  
 </body>
 </html>

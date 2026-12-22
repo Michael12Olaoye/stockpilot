@@ -73,7 +73,40 @@ def create_profile(sender, instance, created, **kwargs):
         role = Profile.Role.OWNER if instance.is_superuser else Profile.Role.CASHIER
         Profile.objects.create(user=instance, role=role)
 
+class Sale(models.Model):
+    class Payment(models.TextChoices):
+        CASH = "cash", "Cash"
+        TRANSFER = "transfer", "Transfer"
+        POS = "pos", "POS"
 
+    cashier = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="sales"
+    )
+    payment_method = models.CharField(
+        max_length=10, choices=Payment.choices, default=Payment.CASH
+    )
+    total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def str(self):
+        return f"Sale #{self.pk}"
+
+
+class SaleItem(models.Model):
+    sale = models.ForeignKey(Sale, on_delete=models.CASCADE, related_name="items")
+    product = models.ForeignKey(
+        Product, on_delete=models.PROTECT, related_name="sale_items"
+    )
+    quantity = models.PositiveIntegerField()
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
+    unit_cost = models.DecimalField(max_digits=10, decimal_places=2)
+
+    @property
+    def line_total(self):
+        return self.unit_price * self.quantity
 
 
 

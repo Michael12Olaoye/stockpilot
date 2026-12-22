@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}New sale | StockPilot{% endblock %}
+{% block page_title %}New sale{% endblock %}
+
+{% block content %}
+<div id="pos" class="pos-layout"
+     data-csrf="{{ csrf_token }}"
+     data-checkout-url="{% url 'checkout' %}">
+
+  <section>
+    <input type="text" id="product-search" class="pos-search" placeholder="Search products...">
+    <div class="product-grid" id="product-grid">
+      {% for p in products %}
+      <button type="button" class="product-card"
+              data-id="{{ p.pk }}"
+              data-name="{{ p.name }}"
+              data-price="{{ p.selling_price }}"
+              data-stock="{{ p.quantity }}">
+        <span class="pc-name">{{ p.name }}</span>
+        <span class="pc-price">₦{{ p.selling_price|floatformat:2 }}</span>
+        <span class="pc-stock">{{ p.quantity }} in stock</span>
+      </button>
+      {% empty %}
+      <p class="empty">No products in stock.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="cart-panel">
+    <h3>Cart</h3>
+    <div id="cart-items"></div>
+    <div class="cart-total"><span>Total</span><strong id="cart-total">₦0.00</strong></div>
+    <label for="payment">Payment method</label>
+    <select id="payment">
+      {% for value, label in payment_methods %}
+        <option value="{{ value }}">{{ label }}</option>
+      {% endfor %}
+    </select>
+    <p id="cart-error" class="error"></p>
+    <button type="button" id="checkout-btn" class="btn" disabled>Complete sale</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/pos.js' %}"></script>
+{% endblock %}
