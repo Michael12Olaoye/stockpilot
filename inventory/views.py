@@ -35,7 +35,7 @@ def product_list(request):
     products = Product.objects.select_related("category")
     if query:
         products = products.filter(
-            Q(nameicontains=query) | Q(barcodeicontains=query)
+            Q(nameicontains=query) | Q(barcode__icontains=query)
         )
     return render(request, "inventory/product_list.html", {
         "products": products,

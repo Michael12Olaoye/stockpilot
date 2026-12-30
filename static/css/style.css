@@ -240,7 +240,10 @@ tbody tr:hover { background: #f8fafc; }
 
 
 @media (max-width: 768px) {
-  .sidebar { display: none; }
+  body { flex-direction: column; }
+  .sidebar { position: static; width: 100%; padding: 12px; }
+  .sidebar nav { display: flex; gap: 4px; }
+  .brand { padding: 0 12px 10px; }
   .main { margin-left: 0; }
   .content { padding: 16px; }
   .pos-layout { grid-template-columns: 1fr; }

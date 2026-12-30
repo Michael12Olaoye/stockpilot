@@ -5,7 +5,7 @@ from django.conf import settings
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.db import models
-
+from django.core.validators import MinValueValidator
 
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -15,7 +15,7 @@ class Category(models.Model):
         verbose_name_plural = "categories"
         ordering = ["name"]
 
-    def str(self):
+    def __str__(self):
         return self.name
 
 
@@ -25,8 +25,8 @@ class Product(models.Model):
         Category, on_delete=models.PROTECT, related_name="products"
     )
     barcode = models.CharField(max_length=50, blank=True)
-    cost_price = models.DecimalField(max_digits=10, decimal_places=2)
-    selling_price = models.DecimalField(max_digits=10, decimal_places=2)
+    cost_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
+    selling_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     quantity = models.PositiveIntegerField(default=0)
     reorder_level = models.PositiveIntegerField(default=5)
     batch_number = models.CharField(max_length=50, blank=True)
@@ -37,7 +37,7 @@ class Product(models.Model):
     class Meta:
         ordering = ["name"]
 
-    def str(self):
+    def __str__(self):
         return self.name
 
     @property
@@ -59,7 +59,7 @@ class Profile(models.Model):
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.CASHIER)
     phone = models.CharField(max_length=20, blank=True)
 
-    def str(self):
+    def __str__s(self):
         return f"{self.user.username} ({self.role})"
 
     @property
@@ -91,7 +91,7 @@ class Sale(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
-    def str(self):
+    def __str__(self):
         return f"Sale #{self.pk}"
 
 

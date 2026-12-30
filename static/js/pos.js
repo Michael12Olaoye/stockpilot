@@ -32,7 +32,7 @@ function addToCart(card) {
 
   if (existing) {
     if (existing.qty >= stock) {
-      showError(Only ${stock} in stock.);
+      showError("Only ${stock} in stock.");
       return;
     }
     existing.qty += 1;
@@ -55,7 +55,7 @@ function changeQty(id, delta) {
   if (next < 1) {
     cart.delete(id);
   } else if (next > item.stock) {
-    showError(Only ${item.stock} in stock.);
+    showError("Only ${item.stock} in stock.");
     return;
   } else {
     item.qty = next;
