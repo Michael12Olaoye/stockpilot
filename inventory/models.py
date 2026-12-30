@@ -59,7 +59,7 @@ class Profile(models.Model):
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.CASHIER)
     phone = models.CharField(max_length=20, blank=True)
 
-    def __str__s(self):
+    def __str__(self):
         return f"{self.user.username} ({self.role})"
 
     @property
