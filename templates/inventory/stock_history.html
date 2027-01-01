@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Stock history | StockPilot{% endblock %}
+{% block page_title %}Stock history{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <span></span>
+  <a href="{% url 'stock_adjust' %}" class="btn btn-inline"><i class="fa-solid fa-plus"></i> Adjust stock</a>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>When</th><th>Product</th><th>Type</th><th>Change</th><th>Before → After</th><th>By</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      {% for m in movements %}
+      <tr>
+        <td>{{ m.created_at|date:"d M, H:i" }}</td>
+        <td>{{ m.product.name }}</td>
+        <td>{{ m.get_kind_display }}</td>
+        <td>
+          {% if m.quantity_change > 0 %}<span class="plus">+{{ m.quantity_change }}</span>
+          {% else %}<span class="minus">{{ m.quantity_change }}</span>{% endif %}
+        </td>
+        <td>{{ m.quantity_before }} → {{ m.quantity_after }}</td>
+        <td>{{ m.created_by.username|default:"-" }}</td>
+        <td>{{ m.note|default:"-" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="empty">No stock movements yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

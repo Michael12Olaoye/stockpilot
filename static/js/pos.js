@@ -9,6 +9,11 @@ const errorEl = document.getElementById("cart-error");
 const searchInput = document.getElementById("product-search");
 
 const cart = new Map(); // product id -> { id, name, price, stock, qty }
+function newKey() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+let checkoutKey = newKey();
 
 const naira = (n) =>
   "₦" + n.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -65,6 +70,7 @@ function changeQty(id, delta) {
 }
 
 function render() {
+  checkoutKey = newKey();
   cartList.innerHTML = "";
   let total = 0;
 

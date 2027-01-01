@@ -6,6 +6,9 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.db import models
 from django.core.validators import MinValueValidator
+from datetime import timedelta
+from django.utils import timezone
+
 
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -47,6 +50,17 @@ class Product(models.Model):
     @property
     def is_low_stock(self):
         return self.quantity <= self.reorder_level
+    
+    @property
+    def is_expired(self):
+        return self.expiry_date is not None and self.expiry_date < timezone.localdate()
+
+    @property
+    def expires_soon(self):
+        if self.expiry_date is None:
+            return False
+        today = timezone.localdate()
+        return today <= self.expiry_date <= today + timedelta(days=30)
 
 class Profile(models.Model):
     class Role(models.TextChoices):
@@ -86,6 +100,7 @@ class Sale(models.Model):
         max_length=10, choices=Payment.choices, default=Payment.CASH
     )
     total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    idempotency_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -93,6 +108,8 @@ class Sale(models.Model):
 
     def __str__(self):
         return f"Sale #{self.pk}"
+    
+    
 
 
 class SaleItem(models.Model):
@@ -107,6 +124,42 @@ class SaleItem(models.Model):
     @property
     def line_total(self):
         return self.unit_price * self.quantity
+
+
+class StockMovement(models.Model):
+    class Kind(models.TextChoices):
+        OPENING = "opening", "Opening stock"
+        RECEIVED = "received", "Stock received"
+        SALE = "sale", "Sale"
+        ADJUSTMENT = "adjustment", "Stock count"
+        DAMAGED = "damaged", "Damaged"
+        EXPIRED = "expired", "Expired"
+
+    product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="movements")
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    quantity_change = models.IntegerField()
+    quantity_before = models.PositiveIntegerField()
+    quantity_after = models.PositiveIntegerField()
+    note = models.CharField(max_length=200, blank=True)
+    sale = models.ForeignKey(Sale, null=True, blank=True, on_delete=models.SET_NULL, related_name="movements")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="stock_movements",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.product} {self.quantity_change:+d}"
+
+
+
+
+
+
+
 
 
 

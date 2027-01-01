@@ -249,3 +249,67 @@ tbody tr:hover { background: #f8fafc; }
   .pos-layout { grid-template-columns: 1fr; }
   .cart-panel { position: static; }
 }
+
+
+.badge-amber { background: #fef3c7; color: #92400e; }
+.plus { color: #16a34a; font-weight: 600; }
+.minus { color: var(--danger); font-weight: 600; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

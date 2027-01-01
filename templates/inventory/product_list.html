@@ -30,7 +30,11 @@
           {{ p.quantity }}
           {% if p.is_low_stock %}<span class="badge badge-red">Low</span>{% endif %}
         </td>
-        <td>{{ p.expiry_date|default:"-" }}</td>
+        <td>
+          {{ p.expiry_date|default:"-" }}
+          {% if p.is_expired %}<span class="badge badge-red">Expired</span>
+          {% elif p.expires_soon %}<span class="badge badge-amber">Soon</span>{% endif %}
+        </td>
         <td>
           {% if user.profile.is_owner %}
             <a href="{% url 'product_edit' p.pk %}" class="link">Edit</a>
