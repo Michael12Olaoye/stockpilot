@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Sales history | StockPilot{% endblock %}
+{% block page_title %}Sales history{% endblock %}
+
+{% block content %}
+<form method="get" class="filters">
+  <div><label>From</label><input type="date" name="from" value="{{ f.start }}"></div>
+  <div><label>To</label><input type="date" name="to" value="{{ f.end }}"></div>
+  <div>
+    <label>Payment</label>
+    <select name="payment">
+      <option value="">All</option>
+      {% for value, label in payment_methods %}
+        <option value="{{ value }}" {% if f.payment == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label>Status</label>
+    <select name="status">
+      <option value="">All</option>
+      {% for value, label in statuses %}
+        <option value="{{ value }}" {% if f.status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% if is_owner %}
+  <div>
+    <label>Cashier</label>
+    <select name="cashier">
+      <option value="">All</option>
+      {% for c in cashiers %}
+        <option value="{{ c.pk }}" {% if f.cashier == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.username }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-inline">Filter</button>
+    <a href="{% url 'sale_list' %}" class="link">Reset</a>
+  </div>
+</form>
+
+<div class="stats">
+  <div class="card">
+    <span class="card-label">Revenue (completed)</span>
+    <span class="card-value">₦{{ revenue|floatformat:2|intcomma }}</span>
+  </div>
+  {% if is_owner %}
+  <div class="card">
+    <span class="card-label">Gross profit</span>
+    <span class="card-value">₦{{ profit|floatformat:2|intcomma }}</span>
+  </div>
+  {% endif %}
+  <div class="card">
+    <span class="card-label">Matching sales</span>
+    <span class="card-value">{{ page.paginator.count }}</span>
+  </div>
+</div>
+
+<div class="table-wrap section">
+  <table>
+    <thead>
+      <tr><th>#</th><th>When</th><th>Cashier</th><th>Payment</th><th>Total</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in page %}
+      <tr>
+        <td>{{ s.pk }}</td>
+        <td>{{ s.created_at|date:"d M Y, H:i" }}</td>
+        <td>{{ s.cashier.username }}</td>
+        <td>{{ s.get_payment_method_display }}</td>
+        <td>₦{{ s.total|floatformat:2|intcomma }}</td>
+        <td>
+          {% if s.is_voided %}<span class="badge badge-red">Voided</span>
+          {% else %}<span class="badge badge-green">Completed</span>{% endif %}
+        </td>
+        <td><a href="{% url 'sale_receipt' s.pk %}" class="link">View</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="empty">No sales match these filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page.has_other_pages %}
+<div class="pager">
+  {% if page.has_previous %}<a class="link" href="?{{ querystring }}&page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="link" href="?{{ querystring }}&page={{ page.next_page_number }}">Next →</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -11,4 +11,6 @@ urlpatterns = [
     path("sales/<int:pk>/receipt/", views.sale_receipt, name="sale_receipt"),
     path("stock/", views.stock_history, name="stock_history"),
     path("stock/adjust/", views.stock_adjust, name="stock_adjust"),
+    path("sales/", views.sale_list, name="sale_list"),
+    path("sales/<int:pk>/void/", views.sale_void, name="sale_void"),
 ]

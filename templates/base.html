@@ -18,7 +18,8 @@
       {% if user.profile.is_owner %}
       <a href="{% url 'stock_history' %}" class="nav-link {% if 'stock' in request.resolver_match.url_name %}active{% endif %}"><i class="fa-solid fa-warehouse"></i> Stock</a>
       {% endif %}
-      <a href="{% url 'sale_create' %}" class="nav-link {% if 'sale' in request.resolver_match.url_name %}active{% endif %}"><i class="fa-solid fa-cash-register"></i> Sales</a>
+      <a href="{% url 'sale_create' %}" class="nav-link {% if request.resolver_match.url_name == 'sale_create' %}active{% endif %}"><i class="fa-solid fa-cash-register"></i> New sale</a>
+      <a href="{% url 'sale_list' %}" class="nav-link {% if request.resolver_match.url_name == 'sale_list' or request.resolver_match.url_name == 'sale_receipt' %}active{% endif %}"><i class="fa-solid fa-receipt"></i> Sales history</a>
     </nav>
 <div class="sidebar-user">
   <div class="user-name"><i class="fa-solid fa-circle-user"></i> {{ user.username }}</div>

@@ -4,6 +4,12 @@
 
 {% block content %}
 <div class="receipt">
+  {% if sale.is_voided %}
+  <div class="void-banner">
+    VOIDED by {{ sale.voided_by.username }} on {{ sale.voided_at|date:"d M Y, H:i" }}<br>
+    Reason: {{ sale.void_reason }}
+  </div>
+  {% endif %}
   <div class="receipt-head">
     <h2>StockPilot Store</h2>
     <p class="muted">{{ sale.created_at|date:"d M Y, H:i" }}<br>Cashier: {{ sale.cashier.username }}</p>
@@ -28,6 +34,15 @@
   <div class="receipt-actions no-print">
     <button type="button" onclick="window.print()" class="btn btn-inline">Print</button>
     <a href="{% url 'sale_create' %}" class="link">New sale</a>
+    <a href="{% url 'sale_list' %}" class="link">History</a>
   </div>
+  {% if user.profile.is_owner and not sale.is_voided %}
+  <form method="post" action="{% url 'sale_void' sale.pk %}" class="void-form no-print"
+        onsubmit="return confirm('Void this sale and return the items to stock?');">
+    {% csrf_token %}
+    <input type="text" name="reason" placeholder="Reason for voiding" maxlength="200" required>
+    <button type="submit" class="btn btn-inline btn-danger">Void sale</button>
+  </form>
+  {% endif %}
 </div>
 {% endblock %}

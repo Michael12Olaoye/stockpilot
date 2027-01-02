@@ -93,6 +93,11 @@ class Sale(models.Model):
         TRANSFER = "transfer", "Transfer"
         POS = "pos", "POS"
 
+    class Status(models.TextChoices):
+        COMPLETED = "completed", "Completed"
+        VOIDED = "voided", "Voided"
+    
+    
     cashier = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="sales"
     )
@@ -101,6 +106,14 @@ class Sale(models.Model):
     )
     total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     idempotency_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.COMPLETED)
+    voided_at = models.DateTimeField(null=True, blank=True)
+    voided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="voided_sales",
+    )
+    void_reason = models.CharField(max_length=200, blank=True)
+    
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -109,6 +122,13 @@ class Sale(models.Model):
     def __str__(self):
         return f"Sale #{self.pk}"
     
+    @property
+    def is_voided(self):
+        return self.status == self.Status.VOIDED
+    
+    class Status(models.TextChoices):
+        COMPLETED = "completed", "Completed"
+        VOIDED = "voided", "Voided"
     
 
 
@@ -134,6 +154,7 @@ class StockMovement(models.Model):
         ADJUSTMENT = "adjustment", "Stock count"
         DAMAGED = "damaged", "Damaged"
         EXPIRED = "expired", "Expired"
+        VOID = "void", "Sale voided"
 
     product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="movements")
     kind = models.CharField(max_length=12, choices=Kind.choices)
@@ -147,6 +168,7 @@ class StockMovement(models.Model):
         on_delete=models.SET_NULL, related_name="stock_movements",
     )
     created_at = models.DateTimeField(auto_now_add=True)
+       
 
     class Meta:
         ordering = ["-created_at", "-id"]

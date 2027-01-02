@@ -1,11 +1,33 @@
 {% extends "base.html" %}
+{% load static humanize %}
 
 {% block title %}Dashboard | StockPilot{% endblock %}
 
 {% block content %}
+{% if is_owner %}
 <div class="stats">
   <div class="card">
-    <span class="card-label">Total Products</span>
+    <span class="card-label">Today's sales</span>
+    <span class="card-value">₦{{ today.revenue|floatformat:2|intcomma }}</span>
+  </div>
+  <div class="card">
+    <span class="card-label">Transactions</span>
+    <span class="card-value">{{ today.count }}</span>
+  </div>
+  <div class="card">
+    <span class="card-label">Gross profit</span>
+    <span class="card-value">₦{{ today.profit|floatformat:2|intcomma }}</span>
+  </div>
+  <div class="card">
+    <span class="card-label">Items sold</span>
+    <span class="card-value">{{ today.items }}</span>
+  </div>
+</div>
+{% endif %}
+
+<div class="stats section">
+  <div class="card">
+    <span class="card-label">Total products</span>
     <span class="card-value">{{ total_products }}</span>
   </div>
   <div class="card">
@@ -13,8 +35,66 @@
     <span class="card-value">{{ total_categories }}</span>
   </div>
   <div class="card">
-    <span class="card-label">Low Stock Items</span>
+    <span class="card-label">Low stock items</span>
     <span class="card-value danger">{{ low_stock_count }}</span>
   </div>
 </div>
+
+{% if is_owner %}
+<div class="grid-2 section">
+  <div class="panel">
+    <h3>Sales, last 7 days</h3>
+    <div class="chart-box"><canvas id="sales-chart"></canvas></div>
+  </div>
+  <div class="panel">
+    <h3>Top sellers, last 30 days</h3>
+    {% for t in top_products %}
+    <div class="list-row">
+      <span>{{ t.name }}</span>
+      <span class="muted">{{ t.units }} sold · ₦{{ t.revenue|floatformat:2|intcomma }}</span>
+    </div>
+    {% empty %}
+    <p class="empty">No sales yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="grid-2 section">
+  <div class="panel">
+    <h3>Low stock</h3>
+    {% for p in low_stock %}
+    <div class="list-row">
+      <span>{{ p.name }}</span>
+      <span><span class="badge badge-red">{{ p.quantity }} left</span></span>
+    </div>
+    {% empty %}
+    <p class="empty">Nothing is running low.</p>
+    {% endfor %}
+  </div>
+  <div class="panel">
+    <h3>Expiring within 30 days</h3>
+    {% for p in expiring %}
+    <div class="list-row">
+      <span>{{ p.name }} <span class="muted">({{ p.quantity }})</span></span>
+      <span>
+        {{ p.expiry_date|date:"d M Y" }}
+        {% if p.is_expired %}<span class="badge badge-red">Expired</span>
+        {% else %}<span class="badge badge-amber">Soon</span>{% endif %}
+      </span>
+    </div>
+    {% empty %}
+    <p class="empty">Nothing is close to expiry.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if is_owner %}
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_values|json_script:"chart-values" }}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endif %}
 {% endblock %}
